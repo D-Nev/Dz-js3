@@ -1,0 +1,62 @@
+<!doctype html>
+<html class="no-js" lang="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="">
+<body>
+<div id="time" class="time"></div>
+<div id="out"></div>
+<script>
+  const list = [
+    { name: "Молоко", quantity: 1, bought: false },
+    { name: "Хліб", quantity: 2, bought: false },
+    { name: "Яйця", quantity: 10, bought: true }
+  ];
+
+  function norm(s){ return String(s).trim().toLowerCase(); }
+  function findidx(a,n){ const t=norm(n); return a.findIndex(x=>norm(x.name)===t); }
+
+  function displist(t="Поточний список"){
+    const out = document.getElementById("out");
+    const tm = document.getElementById("time");
+    tm.textContent = "Оновлено: " + new Date().toLocaleString();
+
+    const ord = [...list.filter(i=>!i.bought), ...list.filter(i=>i.bought)];
+    let html = `<div class="box"><strong>${t}</strong><ul>`;
+    for (const it of ord) {
+      const cls = it.bought ? "bought" : "";
+      const tag = it.bought
+        ? `<span class="tag yes">куплено</span>`
+        : `<span class="tag not">не куплено</span>`;
+      html += `<li class="${cls}">${it.name} — ${it.quantity} ${tag}</li>`;
+    }
+    html += `</ul></div>`;
+    out.insertAdjacentHTML("beforeend", html);
+  }
+
+  function addit(n,q=1){
+    if(!n) return;
+    q = Number(q) || 1;
+    const i = findidx(list,n);
+    if(i!==-1){ list[i].quantity += q; }
+    else { list.push({ name:n.trim(), quantity:q, bought:false }); }
+  }
+
+  function buyit(n){
+    const i = findidx(list,n);
+    if(i!==-1){ list[i].bought = true; }
+  }
+
+  displist("Старт");
+  addit("Молоко",2);
+  displist('Після add("Молоко",2)');
+  addit("Сир",1);
+  displist('Після add("Сир",1)');
+  buyit("Хліб");
+  displist('Після buy("Хліб")');
+</script>
+</body>
+</html>
